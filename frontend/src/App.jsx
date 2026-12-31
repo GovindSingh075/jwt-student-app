@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Swal from "sweetalert2";
 import axios from "axios";
 import "./App.css";
  
@@ -61,32 +62,60 @@ function App() {
     };
  
     // Add a student
-    const addStudent = async (e) => {
-        e.preventDefault();
- 
-        try {
-            await axios.post(
-                `${API}/students`,
-                { name, course },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+  
+
+const addStudent = async (e) => {
+    e.preventDefault();
+
+    try {
+        await axios.post(
+            `${API}/students`,
+            { name, course },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            );
- 
-            setName("");
-            setCourse("");
-            setMessage("Student added successfully!");
-            await fetchStudents();
-        } catch (error) {
-            setMessage(
-                error.response?.data?.message ||
-                "Unable to add student"
-            );
+            }
+        );
+
+        setName("");
+        setCourse("");
+
+        await Swal.fire({
+            title: "Success!",
+            text: "Student added successfully!",
+            icon: "success",
+            confirmButtonText: "OK"
+        });
+
+        await fetchStudents();
+
+    } catch (error) {
+
+        if (error.response?.status === 409) {
+
+            Swal.fire({
+                title: "Duplicate Student!",
+                text: "This student already exists.",
+                icon: "warning",
+                confirmButtonText: "OK"
+            });
+
+        } else {
+
+            Swal.fire({
+                title: "Error!",
+                text: error.response?.data?.message ||
+                    "Unable to add student",
+                icon: "error",
+                confirmButtonText: "OK"
+            });
+
         }
-    };
- 
+    }
+};
+
+
     // Delete a student
     const deleteStudent = async (id) => {
         try {
